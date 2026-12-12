@@ -1,0 +1,308 @@
+
+/*
+  PROJECT:
+  SMART ENERGY MONITORING SYSTEM
+  & AUTOMATIC LOAD CONTROL
+
+  CONTROLLER: Arduino UNO
+
+  SENSORS:
+  ZMPT101B       -> A0
+  ACS712 20A     -> A1
+
+  RELAY:
+  Bulb           -> D7
+  Fan            -> D8
+
+  ESP8266:
+  UNO RX         -> D2
+  UNO TX         -> D3 (voltage divider required)
+
+  SERIAL FORMAT:
+  D,Voltage,Current,Power,PF,Energy,Bulb,Fan
+*/
+
+#include <SoftwareSerial.h>
+#include <math.h>
+
+// ---------------- PIN CONFIGURATION ----------------
+
+#define VOLTAGE_PIN A0
+#define CURRENT_PIN A1
+
+#define BULB_RELAY 7
+#define FAN_RELAY 8
+
+#define ESP_RX 2
+#define ESP_TX 3
+
+SoftwareSerial espSerial(ESP_RX, ESP_TX);
+
+// ---------------- CALIBRATION ----------------
+
+// ACS712 20A sensitivity = approximately 100mV/A
+// 5V / 1023 / 0.100 = 0.04888 A per ADC count
+
+float ACS_A_PER_COUNT = 0.04888;
+
+// Set this after calibrating ZMPT101B
+// using a reliable reference voltmeter.
+float VOLT_PER_COUNT = 1.0;
+
+// Relay logic (active LOW)
+#define RELAY_ON LOW
+#define RELAY_OFF HIGH
+
+// Electricity tariff in INR per kWh
+float UNIT_RATE = 5.0;
+
+// ---------------- VARIABLES ----------------
+
+float voltage = 0;
+float current = 0;
+float power = 0;
+float powerFactor = 0;
+
+float energyKWh = 0;
+
+bool bulbState = false;
+bool fanState = false;
+
+unsigned long previousEnergyTime = 0;
+unsigned long previousSendTime = 0;
+
+// Sampling configuration
+const int SAMPLES = 400;
+
+// ---------------- RELAY CONTROL ----------------
+
+void updateRelays() {
+
+  digitalWrite(
+    BULB_RELAY,
+    bulbState ? RELAY_ON : RELAY_OFF
+  );
+
+  digitalWrite(
+    FAN_RELAY,
+    fanState ? RELAY_ON : RELAY_OFF
+  );
+}
+
+// ---------------- SENSOR MEASUREMENT ----------------
+
+void measureEnergy() {
+
+  double sumV = 0;
+  double sumI = 0;
+
+  double sumV2 = 0;
+  double sumI2 = 0;
+  double sumVI = 0;
+
+  for (int i = 0; i < SAMPLES; i++) {
+
+    int rawV = analogRead(VOLTAGE_PIN);
+    int rawI = analogRead(CURRENT_PIN);
+
+    sumV += rawV;
+    sumI += rawI;
+
+    sumV2 += (double)rawV * rawV;
+    sumI2 += (double)rawI * rawI;
+
+    sumVI += (double)rawV * rawI;
+  }
+
+  double meanV = sumV / SAMPLES;
+  double meanI = sumI / SAMPLES;
+
+  double varianceV =
+    (sumV2 / SAMPLES) - (meanV * meanV);
+
+  double varianceI =
+    (sumI2 / SAMPLES) - (meanI * meanI);
+
+  double covariance =
+    (sumVI / SAMPLES) - (meanV * meanI);
+
+  if (varianceV < 0) varianceV = 0;
+  if (varianceI < 0) varianceI = 0;
+
+  float rmsV = sqrt(varianceV);
+  float rmsI = sqrt(varianceI);
+
+  voltage = rmsV * VOLT_PER_COUNT;
+
+  current = rmsI * ACS_A_PER_COUNT;
+
+  power =
+    covariance *
+    VOLT_PER_COUNT *
+    ACS_A_PER_COUNT;
+
+  if (current < 0.08) {
+    current = 0;
+    power = 0;
+  }
+
+  float apparentPower = voltage * current;
+
+  if (apparentPower > 1.0) {
+
+    powerFactor = power / apparentPower;
+
+    if (powerFactor > 1.0)
+      powerFactor = 1.0;
+
+    if (powerFactor < -1.0)
+      powerFactor = -1.0;
+
+  } else {
+    powerFactor = 0;
+  }
+
+  // This prototype reports positive
+  // consumed real power.
+  if (power < 0) power = 0;
+
+  // Energy calculation
+  unsigned long now = millis();
+
+  float elapsedHours =
+    (now - previousEnergyTime) / 3600000.0;
+
+  energyKWh +=
+    (power * elapsedHours) / 1000.0;
+
+  previousEnergyTime = now;
+}
+
+// ---------------- RECEIVE MOBILE COMMANDS ----------------
+
+void receiveCommands() {
+
+  static String command = "";
+
+  while (espSerial.available()) {
+
+    char c = espSerial.read();
+
+    if (c == '\n') {
+
+      command.trim();
+
+      if (command == "B,1") {
+        bulbState = true;
+      }
+
+      else if (command == "B,0") {
+        bulbState = false;
+      }
+
+      else if (command == "F,1") {
+        fanState = true;
+      }
+
+      else if (command == "F,0") {
+        fanState = false;
+      }
+
+      updateRelays();
+
+      command = "";
+    }
+
+    else if (c != '\r') {
+
+      if (command.length() < 20) {
+        command += c;
+      } else {
+        command = "";
+      }
+    }
+  }
+}
+
+// ---------------- SEND DATA TO NODEMCU ----------------
+
+void sendData() {
+
+  espSerial.print("D,");
+
+  espSerial.print(voltage, 1);
+  espSerial.print(",");
+
+  espSerial.print(current, 2);
+  espSerial.print(",");
+
+  espSerial.print(power, 1);
+  espSerial.print(",");
+
+  espSerial.print(powerFactor, 2);
+  espSerial.print(",");
+
+  espSerial.print(energyKWh, 4);
+  espSerial.print(",");
+
+  espSerial.print(bulbState ? 1 : 0);
+  espSerial.print(",");
+
+  espSerial.println(fanState ? 1 : 0);
+}
+
+// ---------------- SETUP ----------------
+
+void setup() {
+
+  Serial.begin(9600);
+  espSerial.begin(9600);
+
+  pinMode(BULB_RELAY, OUTPUT);
+  pinMode(FAN_RELAY, OUTPUT);
+
+  digitalWrite(BULB_RELAY, RELAY_OFF);
+  digitalWrite(FAN_RELAY, RELAY_OFF);
+
+  previousEnergyTime = millis();
+
+  Serial.println("SMART ENERGY MONITOR");
+  Serial.println("System Started");
+
+  delay(1000);
+}
+
+// ---------------- MAIN LOOP ----------------
+
+void loop() {
+
+  receiveCommands();
+
+  unsigned long now = millis();
+
+  if (now - previousSendTime >= 500) {
+
+    previousSendTime = now;
+
+    measureEnergy();
+
+    sendData();
+
+    Serial.print("Voltage: ");
+    Serial.print(voltage);
+
+    Serial.print(" V | Current: ");
+    Serial.print(current);
+
+    Serial.print(" A | Power: ");
+    Serial.print(power);
+
+    Serial.print(" W | PF: ");
+    Serial.print(powerFactor);
+
+    Serial.print(" | Energy: ");
+    Serial.print(energyKWh);
+
+    Serial.println(" kWh");
+  }
+}

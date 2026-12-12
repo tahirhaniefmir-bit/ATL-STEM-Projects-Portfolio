@@ -1,0 +1,48 @@
+ATL-ENV-001: AUTOMATED HYDROPONICS SYSTEM
+COMPONENT LIST
+
+1. Arduino UNO — 1
+   Main controller; reads the pH sensor and controls the relay.
+
+2. Analogue pH sensor module with probe — 1
+   Measures nutrient-solution pH. Confirm the module's voltage and output specifications.
+
+3. Arduino-compatible 5V relay module — 1
+   Switches the DC pump supply. The sample code assumes active-LOW input; verify your module.
+
+4. DC water pump — 1
+   Circulates nutrient solution. Select a pump suitable for required flow and head.
+
+5. Hydroponic container/reservoir — 1
+   Holds nutrient solution and supports the growing arrangement.
+
+6. Tubing — As required
+   Carries solution between pump, growing area and reservoir.
+
+7. Net pots / plant holders — As required
+   Support plants in the growing lid or channel.
+
+8. Plants (e.g. lettuce or herbs) — As required
+   Demonstrate hydroponic cultivation.
+
+9. Nutrient solution — As required
+   Supplies plant nutrients.
+
+10. External DC pump power supply — 1
+    Must match the pump's rated voltage and current.
+
+11. Jumper wires — As required
+    Low-voltage signal and power connections.
+
+12. USB cable — 1
+    Used to program and power the Arduino UNO.
+
+13. Suitable pH buffer solutions — Set
+    Used to calibrate the pH probe according to its manufacturer's procedure.
+
+SAFETY
+- Do not power the pump from an Arduino I/O pin.
+- Use relay contacts rated for the pump voltage and current.
+- Keep electronics dry and separate from the water container.
+- Calibrate the pH probe for the actual sensor.
+- The pump circulates solution; it does not automatically correct pH.

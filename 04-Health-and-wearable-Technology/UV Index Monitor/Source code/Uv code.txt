@@ -1,0 +1,125 @@
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+// OLED display dimensions
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+
+// Declaration for an SSD1306 display connected to I2C (SDA, SCL pins)
+#define OLED_RESET -1
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+
+// UV Sensor Pin
+const int UV_PIN = A0;
+
+void setup() {
+  Serial.begin(9600);
+
+  // Initialize the OLED display (address 0x3C is standard for 128x64)
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    Serial.println(F("SSD1306 allocation failed"));
+    for (;;); // Don't proceed, loop forever
+  }
+
+  // Startup Splash Screen
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(15, 20);
+  display.println("UV INDEX MONITOR");
+  display.setCursor(25, 35);
+  display.println("Initializing...");
+  display.display();
+  delay(2000);
+}
+
+void loop() {
+  // Take 10 readings and average them for a stable output
+  long sum = 0;
+  for (int i = 0; i < 10; i++) {
+    sum += analogRead(UV_PIN);
+    delay(10);
+  }
+  float sensorValue = sum / 10.0;
+
+  // Convert analog reading to voltage (5.0V reference on Arduino Uno)
+  float voltage = sensorValue * (5.0 / 1023.0);
+
+  // Convert voltage to UV Index (Standard formula for GUVA-S12SD: V / 0.1)
+  float uvIndex = voltage / 0.1;
+  
+  // Prevent negative readings due to sensor noise
+  if (uvIndex < 0) {
+    uvIndex = 0.0;
+  }
+
+  // Determine Status and Safety Advice
+  String status = "";
+  String advice = "";
+
+  if (uvIndex < 3.0) {
+    status = "NORMAL";
+    advice = "Safe: Stay Outdoor";
+  } 
+  else if (uvIndex >= 3.0 && uvIndex < 6.0) {
+    status = "MODERATE";
+    advice = "Wear Sunglasses";
+  } 
+  else if (uvIndex >= 6.0 && uvIndex < 8.0) {
+    status = "HIGH";
+    advice = "Use Sunscreen/Hat";
+  } 
+  else if (uvIndex >= 8.0 && uvIndex < 11.0) {
+    status = "VERY HIGH";
+    advice = "Avoid Sun: Stay In";
+  } 
+  else {
+    status = "EXTREME";
+    advice = "DANGER: Stay Indoor";
+  }
+
+  // Print values to Serial Monitor for debugging
+  Serial.print("Voltage: ");
+  Serial.print(voltage);
+  Serial.print("V | UV Index: ");
+  Serial.print(uvIndex, 1);
+  Serial.print(" | Status: ");
+  Serial.println(status);
+
+  // Update the OLED Display
+  display.clearDisplay();
+
+  // 1. Header
+  display.setTextSize(1);
+  display.setCursor(0, 0);
+  display.println("UV RADIATION MONITOR");
+  display.drawLine(0, 10, 128, 10, SSD1306_WHITE);
+
+  // 2. UV Index Value
+  display.setCursor(0, 16);
+  display.setTextSize(1);
+  display.print("Index:");
+  
+  display.setTextSize(2);
+  display.setCursor(45, 14);
+  display.print(uvIndex, 1);
+
+  // 3. Status Level
+  display.setTextSize(1);
+  display.setCursor(0, 36);
+  display.print("Status: ");
+  display.println(status);
+
+  // 4. Actionable Message Box at the bottom
+  display.fillRect(0, 48, 128, 16, SSD1306_WHITE);
+  display.setTextColor(SSD1306_BLACK); // Inverted text for contrast
+  display.setCursor(4, 52);
+  display.println(advice);
+
+  // Reset text color back to white for next loop
+  display.setTextColor(SSD1306_WHITE);
+  display.display();
+
+  delay(1000); // Update every 1 second
+}

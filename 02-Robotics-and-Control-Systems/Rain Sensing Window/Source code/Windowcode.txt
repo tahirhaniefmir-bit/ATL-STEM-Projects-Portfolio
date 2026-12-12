@@ -1,0 +1,45 @@
+#include <Servo.h>
+
+const int RAIN_PIN = A0;     // Rain sensor analog output (lower = wetter)
+const int SERVO_PIN = 9;     // Servo signal pin
+
+const int RAIN_THRESHOLD = 500; // Adjust after checking Serial Monitor (0-1023)
+const int WINDOW_OPEN_ANGLE = 0;
+const int WINDOW_CLOSED_ANGLE = 90;
+
+Servo windowServo;
+int currentAngle = WINDOW_OPEN_ANGLE;
+
+void setup() {
+  Serial.begin(9600);
+  windowServo.attach(SERVO_PIN);
+  windowServo.write(currentAngle);
+  delay(500);
+}
+
+void loop() {
+  int rainValue = analogRead(RAIN_PIN);
+
+  Serial.print("Rain Value: ");
+  Serial.println(rainValue);
+
+  if (rainValue < RAIN_THRESHOLD) {
+    moveServoSmooth(WINDOW_CLOSED_ANGLE); // Close window when rain is detected
+  } else {
+    moveServoSmooth(WINDOW_OPEN_ANGLE);   // Open window when dry
+  }
+
+  delay(250);
+}
+
+void moveServoSmooth(int targetAngle) {
+  if (currentAngle == targetAngle) return;
+
+  int step = (targetAngle > currentAngle) ? 1 : -1;
+  for (int angle = currentAngle; angle != targetAngle; angle += step) {
+    windowServo.write(angle);
+    delay(15);
+  }
+  windowServo.write(targetAngle);
+  currentAngle = targetAngle;
+}
