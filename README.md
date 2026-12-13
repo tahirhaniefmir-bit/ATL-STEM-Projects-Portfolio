@@ -1,10 +1,10 @@
 ATL STEM Projects Portfolio
 
-A Collection of 56 STEM, Electronics, Robotics, IoT and Innovation Projects
+A Collection of 50+  STEM, Electronics, Robotics, AI, Automation, IoT and Innovation Projects
 
 Welcome to my ATL STEM Projects Portfolio!
 
-This repository showcases a collection of 56 STEM projects developed, explored, and documented as part of Atal Tinkering Lab (ATL) activities. These projects encourage students to learn through practical experimentation, creativity, innovation, problem-solving, and hands-on technology.
+This repository showcases a collection of 50+ STEM projects developed, explored, and documented as part of Atal Tinkering Lab (ATL) activities. These projects encourage students to learn through practical experimentation, creativity, innovation, problem-solving, and hands-on technology.
 
 The portfolio covers a wide range of areas, including Arduino and electronics, robotics, automation, Internet of Things (IoT), environmental monitoring, renewable energy, healthcare technology, and creative computing.
 
@@ -31,7 +31,7 @@ Each project may include:
 
 The available files may differ from project to project depending on the development stage.
 
-Total Projects: 56
+Total Projects: 50+
 
 ---
 
@@ -49,7 +49,6 @@ Basic electronics, Arduino-based systems, electronic experiments, and interactiv
 
 Smart devices and automated systems designed to make everyday activities easier.
 
-"Explore Smart Home and Automation Projects" (./02-Smart-Home-and-Automation/README.md)
 
 3. Robotics and Control Systems
 
@@ -85,7 +84,7 @@ Interactive and creative projects combining electronics, computing, sound, and m
 
 Complete Project Directory
 
-For the complete list of all 56 projects, organized category-wise, visit:
+For the complete list of all 50+ projects, organized category-wise, visit:
 
 "Open the Complete Project Index" (./PROJECT-INDEX.md)
 
@@ -121,7 +120,7 @@ The portfolio aims to promote:
 5. Teamwork and collaborative learning.
 6. Development of solutions to real-world challenges.
 7. Awareness of sustainable and emerging technologies.
-
+8. AI and Automation.
 ---
 
 Repository Structure
@@ -132,12 +131,11 @@ ATL-STEM-Projects-Portfolio/
 ├── PROJECT-INDEX.md
 │
 ├── 01-Arduino-and-Electronics/
-├── 02-Smart-Home-and-Automation/
-├── 03-Robotics-and-Control-Systems/
-├── 04-Environment-and-Green-Energy/
-├── 05-Health-and-Wearable-Technology/
-├── 06-IoT-Monitoring-and-Smart-Infrastructure/
-└── 07-Creative-Computing-and-Multimedia/
+├── 02-Robotics-and-Control-Systems/
+├── 03-Environment-and-Green-Energy/
+├── 04-Health-and-Wearable-Technology/
+├── 05-IoT-Monitoring-and-Smart-Infrastructure/
+└── 06-Creative-Computing-and-Multimedia/
 
 Each category contains its own README file and individual project folders. Project folders are organized to make source code, circuit diagrams, components, photographs, documentation, and videos easy to find.
 
@@ -163,6 +161,6 @@ Learn. Build. Experiment. Innovate.
 
 Portfolio Maintained by: Er. Tahir
 
-📧 Email: "Contact Me" (mailto:tahirhaniefmir@gmail.com)
+📧 Email: tahirhaniefmir@gmail.com
 
 🔗 Repository: "ATL STEM Projects Portfolio" (https://github.com/tahirhaniefmir-bit/ATL-STEM-Projects-Portfolio)
