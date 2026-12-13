@@ -8,7 +8,7 @@ These projects help students explore how electronic systems can collect informat
 
 Projects in This Category
 
-This category contains 6 projects.
+This category contains 18  projects.
 
 For the complete list, open:
 
@@ -36,5 +36,7 @@ Learning Areas
 - Sensor-based data collection
 
 Portfolio: ATL STEM Projects Portfolio
+
 Category: IoT, Monitoring and Smart Infrastructure
-Total Projects: 6
+
+Total Projects: 18
