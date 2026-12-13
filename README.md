@@ -161,6 +161,8 @@ My goal is to promote innovation, creativity, and practical STEM education by ma
 
 Learn. Build. Experiment. Innovate.
 
-Portfolio Maintained by: Er. Tahir 
-Email us at: tahirhaniefmir@gmail.com
-GitHub Repository: ATL STEM Projects Portfolio
+Portfolio Maintained by: Er. Tahir
+
+📧 Email: "Contact Me" (mailto:tahirhaniefmir@gmail.com)
+
+🔗 Repository: "ATL STEM Projects Portfolio" (https://github.com/tahirhaniefmir-bit/ATL-STEM-Projects-Portfolio)
