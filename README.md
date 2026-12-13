@@ -8,18 +8,10 @@ This repository showcases a collection of 56 STEM projects developed, explored, 
 
 The portfolio covers a wide range of areas, including Arduino and electronics, robotics, automation, Internet of Things (IoT), environmental monitoring, renewable energy, healthcare technology, and creative computing.
 
----
-
+--
 About Me
 
-I am a B.Tech graduate in Electrical and Electronics Engineering (EEE) from Osmania University, Hyderabad, and currently working as an ATL Facilitator at Jawahar Navodaya Vidyalaya (JNV), Anantnag.
-
-I am passionate about STEM education, electronics, robotics, embedded systems, automation, and emerging technologies.
-
-Through the Atal Tinkering Lab, my aim is to encourage students to move beyond theoretical learning and develop practical solutions to real-world problems.
-
-I believe that every small experiment can lead to a big innovation.
-
+I am a B.Tech graduate in Electrical and Electronics Engineering (EEE) from Osmania University, Hyderabad.
 ---
 
 About This Portfolio
@@ -169,6 +161,6 @@ My goal is to promote innovation, creativity, and practical STEM education by ma
 
 Learn. Build. Experiment. Innovate.
 
-Portfolio Maintained by: ATL Facilitator, JNV Anantnag
-
+Portfolio Maintained by: Er. Tahir 
+Email us at: tahirhaniefmir@gmail.com
 GitHub Repository: ATL STEM Projects Portfolio
